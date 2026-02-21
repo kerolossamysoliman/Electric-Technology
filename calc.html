@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>الحاسبة الهندسية | التقنية الكهربائية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-slate-100 font-['Cairo'] py-10">
+    <div class="container mx-auto px-4">
+        <a href="index.html" class="inline-block mb-6 text-blue-700 font-bold">← العودة للرئيسية</a>
+        
+        <div class="max-w-2xl mx-auto bg-white p-10 rounded-3xl shadow-2xl border-t-8 border-blue-600">
+            <h1 class="text-2xl font-black text-center mb-8 italic">حساب هبوط الجهد والفاقد الفني</h1>
+            
+            <div class="space-y-6">
+                <div>
+                    <label class="block font-bold mb-1 italic">النظام:</label>
+                    <select id="phaseType" class="w-full p-3 border rounded-xl bg-slate-50">
+                        <option value="2">Single Phase (220V)</option>
+                        <option value="1.732">3-Phase (380V)</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <input type="number" id="amps" placeholder="التيار (أمبير)" class="p-3 border rounded-xl">
+                    <input type="number" id="distance" placeholder="المسافة (متر)" class="p-3 border rounded-xl">
+                </div>
+                <input type="number" id="crossSection" placeholder="مقطع السلك (mm²)" class="w-full p-3 border-2 border-blue-100 rounded-xl focus:border-blue-500 outline-none">
+                
+                <button onclick="calculateAdv()" class="w-full bg-blue-600 text-white font-bold py-4 rounded-xl hover:bg-black transition">بدء التحليل الفني</button>
+            </div>
+
+            <div id="resultCard" class="mt-10 p-6 rounded-2xl hidden border-2 text-center">
+                <h3 id="vdVolts" class="text-3xl font-black"></h3>
+                <p id="vdPercent" class="text-xl my-2 font-bold"></p>
+                <p id="statusText" class="text-sm italic mb-4"></p>
+                <button onclick="generatePDF()" class="bg-slate-800 text-white px-6 py-2 rounded-lg text-sm">استخراج تقرير PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calculateAdv() {
+            const f = parseFloat(document.getElementById('phaseType').value);
+            const i = parseFloat(document.getElementById('amps').value);
+            const l = parseFloat(document.getElementById('distance').value);
+            const s = parseFloat(document.getElementById('crossSection').value);
+            const base = (f > 1.8) ? 220 : 380;
+
+            if (i && l && s) {
+                const vd = (f * 0.0175 * l * i) / s;
+                const p = (vd / base) * 100;
+                const card = document.getElementById('resultCard');
+                card.classList.remove('hidden');
+                document.getElementById('vdVolts').innerText = vd.toFixed(2) + " Volt";
+                document.getElementById('vdPercent').innerText = "Loss Ratio: " + p.toFixed(2) + "%";
+                card.className = (p <= 3) ? "mt-10 p-6 rounded-2xl border-2 bg-green-50 border-green-300 text-green-800" : "mt-10 p-6 rounded-2xl border-2 bg-red-50 border-red-300 text-red-800";
+                document.getElementById('statusText').innerText = (p <= 3) ? "✅ المقطع مناسب للمواصفات." : "❌ المقطع صغير، يرجى تكبير الكابل.";
+            }
+        }
+        function generatePDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            doc.text("Technical Report - Electric Tech", 10, 20);
+            doc.text("Voltage Drop: " + document.getElementById('vdVolts').innerText, 10, 40);
+            doc.save("Calculations.pdf");
+        }
+    </script>
+</body>
+</html>
